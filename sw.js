@@ -1,17 +1,16 @@
 // Cache-first service worker. Bump CACHE_VERSION when shipping changes.
 
-const CACHE_VERSION = 'fabric-spec-v12';
+const CACHE_VERSION = 'fabric-spec-v51';
 const PRECACHE = [
   './',
   'index.html',
-  'style.css?v=8',
-  'app.js?v=7',
-  'fonts/playfair-display.woff2',
-  'images/bg-dark.jpg',
-  'images/bg-light.jpg',
-  'images/favicon-16.png',
-  'images/favicon-32.png',
-  'images/apple-touch-icon.png',
+  'style.css?v=43',
+  'app.js?v=22',
+  'images/sewing-machine.svg',
+  'images/favicon.svg?v=2',
+  'images/favicon-16.png?v=2',
+  'images/favicon-32.png?v=2',
+  'images/apple-touch-icon.png?v=2',
   'manifest.json',
 ];
 

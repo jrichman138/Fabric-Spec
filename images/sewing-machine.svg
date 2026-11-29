@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Crop marks -->
+  <path d="M16 36V16h20M764 16h20v20M16 484v20h20M784 484v20h-20" stroke-width="1.5"/>
+
+  <!-- Work surface -->
+  <path d="M36 432h728" stroke-width="1"/>
+
+  <!-- Centerlines: needle axis, handwheel axis -->
+  <g stroke-width="0.75" stroke-dasharray="16 4 3 4">
+    <path d="M193 70v386"/>
+    <path d="M612 182h92"/>
+  </g>
+
+  <!-- Bed -->
+  <path d="M120 432v-34q0-12 12-12h508q12 0 12 12v34" stroke-width="2"/>
+  <path d="M150 386v-3h112v3" stroke-width="1.25"/>
+
+  <!-- Hidden: feed dogs and bobbin case -->
+  <g stroke-width="1" stroke-dasharray="4 3">
+    <path d="M178 393l4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3"/>
+    <circle cx="193" cy="412" r="15"/>
+    <circle cx="193" cy="412" r="6"/>
+  </g>
+
+  <!-- Body: pillar, arm, head -->
+  <path d="M530 386V206q0-34-32-34H252v126h-92V130q0-22 22-22h422q40 0 40 40v238" stroke-width="2"/>
+  <path d="M182 122h418q30 0 30 30" stroke-width="1"/>
+  <path d="M234 128v170" stroke-width="1"/>
+
+  <!-- Head: take-up lever, tension dial, face plate screw -->
+  <rect x="166" y="150" width="8" height="58" rx="4" stroke-width="1.25"/>
+  <path d="M170 172h-14a4 4 0 0 1 0-8h14" stroke-width="1.5"/>
+  <circle cx="206" cy="152" r="15" stroke-width="1.5"/>
+  <circle cx="206" cy="152" r="7" stroke-width="1"/>
+  <path d="M206 133v-4M219 139l3-3M193 139l-3-3" stroke-width="1"/>
+  <circle cx="206" cy="270" r="3" stroke-width="1"/>
+
+  <!-- Needle bar, clamp, needle -->
+  <rect x="188" y="298" width="10" height="40" stroke-width="1.5"/>
+  <rect x="183" y="336" width="20" height="10" rx="2" stroke-width="1.5"/>
+  <path d="M193 346v26" stroke-width="1.5"/>
+  <ellipse cx="193" cy="366" rx="1.2" ry="2.5" stroke-width="0.75"/>
+
+  <!-- Presser bar and foot -->
+  <rect x="212" y="298" width="8" height="54" stroke-width="1.5"/>
+  <rect x="206" y="350" width="20" height="14" rx="2" stroke-width="1.5"/>
+  <path d="M178 382h62q6 0 4-6l-4-8h-56q-8 0-8 8z" stroke-width="1.5"/>
+
+  <!-- Pillar: stitch selector, stitch length dial, reverse lever -->
+  <circle cx="586" cy="236" r="28" stroke-width="1.5"/>
+  <circle cx="586" cy="236" r="20" stroke-width="1"/>
+  <path d="M586 236l12-12" stroke-width="1.5"/>
+  <path d="M586 202v-4M610 212l3-3M620 236h4M610 260l3 3M586 270v4M562 260l-3 3M552 236h-4M562 212l-3-3" stroke-width="1"/>
+  <circle cx="586" cy="310" r="16" stroke-width="1.5"/>
+  <circle cx="586" cy="310" r="8" stroke-width="1"/>
+  <rect x="550" y="344" width="30" height="10" rx="3" stroke-width="1.25"/>
+
+  <!-- Handwheel (edge-on) -->
+  <rect x="644" y="118" width="26" height="128" rx="10" stroke-width="2"/>
+  <path d="M650 134h14M650 144h14M650 154h14M650 164h14M650 174h14M650 184h14M650 194h14M650 204h14M650 214h14M650 224h14M650 234h14" stroke-width="0.75"/>
+
+  <!-- Top: bobbin winder, spool pins, spool, thread guide -->
+  <rect x="598" y="92" width="24" height="16" rx="3" stroke-width="1.25"/>
+  <path d="M610 92v-8" stroke-width="1.25"/>
+  <path d="M470 108V56M540 108V76" stroke-width="1.5"/>
+  <circle cx="540" cy="74" r="3" stroke-width="1"/>
+  <path d="M448 70h44M448 106h44" stroke-width="1.5"/>
+  <rect x="454" y="70" width="32" height="36" stroke-width="1.25"/>
+  <path d="M456 78h28M456 86h28M456 94h28M456 102h28" stroke-width="0.75"/>
+  <circle cx="300" cy="104" r="3" stroke-width="1"/>
+
+  <!-- Thread path -->
+  <path d="M452 90L300 104 218 142 156 166 190 300 193 362" stroke-width="1.25" stroke-dasharray="1.5 4"/>
+
+  <!-- Callout leaders -->
+  <g stroke-width="0.9">
+    <path d="M196 141L128 64H36"/>
+    <path d="M470 58L496 32H604"/>
+    <path d="M670 150L704 80H764"/>
+    <path d="M613 240L634 300H764"/>
+    <path d="M180 420L132 476H36"/>
+    <path d="M176 378H36"/>
+    <path d="M193 354L150 318H36"/>
+  </g>
+  <g fill="#000" stroke="none">
+    <circle cx="196" cy="141" r="2.5"/>
+    <circle cx="470" cy="58" r="2.5"/>
+    <circle cx="670" cy="150" r="2.5"/>
+    <circle cx="613" cy="240" r="2.5"/>
+    <circle cx="180" cy="420" r="2.5"/>
+    <circle cx="176" cy="378" r="2.5"/>
+    <circle cx="193" cy="354" r="2.5"/>
+  </g>
+
+  <!-- Labels -->
+  <g fill="#000" stroke="none" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.6">
+    <text x="36" y="56">01  TENSION</text>
+    <text x="500" y="25">02  SPOOL PIN</text>
+    <text x="764" y="72" text-anchor="end">HANDWHEEL  03</text>
+    <text x="764" y="292" text-anchor="end">STITCH DIAL  04</text>
+    <text x="36" y="468">05  BOBBIN</text>
+    <text x="36" y="370">06  PRESSER FOOT</text>
+    <text x="36" y="310">07  NEEDLE</text>
+    <text x="764" y="476" text-anchor="end">FIG. 1 — FRONT ELEVATION</text>
+    <text x="764" y="492" text-anchor="end" font-size="9" letter-spacing="1.4">HEAVY-DUTY SEWING MACHINE</text>
+  </g>
+</svg>
