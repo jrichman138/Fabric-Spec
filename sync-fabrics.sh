@@ -139,22 +139,31 @@ j = html_src.find(end_after_start, i)
 if j < 0: raise SystemExit('Unclosed #fabrics-data block')
 
 html_src = html_src[:i + len(start)] + '\n' + md.rstrip() + '\n  ' + html_src[j:]
-pathlib.Path('index.html').write_text(html_src)
-print(f'Synced fabrics.md → index.html  ({len(fabrics)} fabrics)')
 
 # ── 2. Generate /fabric/<slug>/index.html for each fabric ─────────────────────
 
-# Clean out the existing fabric/ tree so removed fabrics don't linger.
-fabric_root = pathlib.Path('fabric')
-if fabric_root.exists():
-    shutil.rmtree(fabric_root)
-fabric_root.mkdir()
+def replace_once(page, old, new, what):
+    """Replace the first `old` in `page`, or abort if it isn't there.
 
+    Every replace here targets markup copied from index.html. A silent miss
+    ships broken pages (it once dropped all pre-rendered content), so a
+    missing anchor stops the sync before anything is written.
+    """
+    if old not in page:
+        raise SystemExit(
+            f'sync-fabrics.sh: could not find the {what} in index.html.\n'
+            f'Update sync-fabrics.sh to match the current markup. Expected:\n{old}'
+        )
+    return page.replace(old, new, 1)
+
+# Must match the #placeholder + #fabric-detail markup in index.html exactly.
 placeholder_block = '''<div id="placeholder">
             <div id="placeholder-logo">Fabric<br>Spec</div>
+            <p id="placeholder-hint">Select a fabric above.</p>
           </div>
           <div id="fabric-detail" hidden></div>'''
 
+pages = {}
 for f in fabrics:
     slug = slugify(f['name'])
     page_url = f'{SITE_URL}/fabric/{slug}/'
@@ -165,58 +174,70 @@ for f in fabrics:
     page = html_src
 
     # Title.
-    page = page.replace('<title>Fabric Spec</title>', f'<title>{esc(title)}</title>', 1)
+    page = replace_once(page, '<title>Fabric Spec</title>', f'<title>{esc(title)}</title>', '<title>')
 
     # Canonical.
-    page = page.replace(
+    page = replace_once(page,
         '<link rel="canonical" href="https://fabricspec.com/">',
-        f'<link rel="canonical" href="{page_url}">', 1
+        f'<link rel="canonical" href="{page_url}">', 'canonical link'
     )
 
     # OG / Twitter — replace title, description, url for this fabric.
-    page = page.replace(
+    page = replace_once(page,
         '<meta property="og:title" content="Fabric Spec">',
-        f'<meta property="og:title" content="{esc(title)}">', 1
+        f'<meta property="og:title" content="{esc(title)}">', 'og:title meta'
     )
-    page = page.replace(
+    page = replace_once(page,
         '<meta property="og:description" content="Sewing reference for the Singer Heavy Duty 4452. Needle sizes, thread weights, and machine settings for Cordura, X-Pac, duck canvas, silnylon, fleece, and more.">',
-        f'<meta property="og:description" content="{esc(desc)}">', 1
+        f'<meta property="og:description" content="{esc(desc)}">', 'og:description meta'
     )
-    page = page.replace(
+    page = replace_once(page,
         '<meta property="og:url" content="https://fabricspec.com/">',
-        f'<meta property="og:url" content="{page_url}">', 1
+        f'<meta property="og:url" content="{page_url}">', 'og:url meta'
     )
-    page = page.replace(
+    page = replace_once(page,
         '<meta name="twitter:title" content="Fabric Spec">',
-        f'<meta name="twitter:title" content="{esc(title)}">', 1
+        f'<meta name="twitter:title" content="{esc(title)}">', 'twitter:title meta'
     )
-    page = page.replace(
+    page = replace_once(page,
         '<meta name="twitter:description" content="Sewing reference for the Singer Heavy Duty 4452. Needle sizes, thread weights, and machine settings for Cordura, X-Pac, duck canvas, silnylon, fleece, and more.">',
-        f'<meta name="twitter:description" content="{esc(desc)}">', 1
+        f'<meta name="twitter:description" content="{esc(desc)}">', 'twitter:description meta'
     )
 
     # Initial fabric marker (the app reads this on load to pre-select).
-    page = page.replace(
+    page = replace_once(page,
         '<link rel="canonical"',
-        f'<meta name="initial-fabric" content="{slug}">\n  <link rel="canonical"', 1
+        f'<meta name="initial-fabric" content="{slug}">\n  <link rel="canonical"', 'canonical link (for initial-fabric meta)'
     )
 
     # Rewrite relative asset paths to absolute so they resolve from /fabric/<slug>/.
     page = re.sub(r'href="(images|fonts)/', r'href="/\1/', page)
     page = re.sub(r'content="(images)/', r'content="/\1/', page)
-    page = page.replace('href="manifest.json"', 'href="/manifest.json"')
-    page = page.replace('href="style.css?', 'href="/style.css?')
-    page = page.replace('src="app.js?', 'src="/app.js?')
+    page = replace_once(page, 'href="manifest.json"', 'href="/manifest.json"', 'manifest link')
+    page = replace_once(page, 'href="style.css?', 'href="/style.css?', 'style.css link')
+    page = replace_once(page, 'src="app.js?', 'src="/app.js?', 'app.js script')
 
     # Pre-render the fabric detail into the body, hide the placeholder, show the detail.
-    pre_html = (
-        f'<div id="placeholder" hidden>\n'
-        f'            <div id="placeholder-logo">Fabric<br>Spec</div>\n'
-        f'          </div>\n'
-        f'          <div id="fabric-detail">{pre_rendered}</div>'
-    )
-    page = page.replace(placeholder_block, pre_html, 1)
+    # Derived from placeholder_block so the two can't drift apart.
+    pre_html = replace_once(placeholder_block,
+        '<div id="placeholder">', '<div id="placeholder" hidden>', 'placeholder open tag')
+    pre_html = replace_once(pre_html,
+        '<div id="fabric-detail" hidden></div>', f'<div id="fabric-detail">{pre_rendered}</div>', 'empty fabric-detail div')
+    page = replace_once(page, placeholder_block, pre_html, '#placeholder / #fabric-detail block')
 
+    pages[slug] = page
+
+# Every page built cleanly; only now touch the files on disk.
+pathlib.Path('index.html').write_text(html_src)
+print(f'Synced fabrics.md → index.html  ({len(fabrics)} fabrics)')
+
+# Clean out the existing fabric/ tree so removed fabrics don't linger.
+fabric_root = pathlib.Path('fabric')
+if fabric_root.exists():
+    shutil.rmtree(fabric_root)
+fabric_root.mkdir()
+
+for slug, page in pages.items():
     out_dir = fabric_root / slug
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / 'index.html').write_text(page)
