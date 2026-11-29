@@ -4,11 +4,11 @@
   "description": "Sewing fabric reference guide — needle, thread, and machine settings.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#111111",
-  "theme_color": "#111111",
+  "background_color": "#141211",
+  "theme_color": "#1c1a18",
   "icons": [
     {
-      "src": "images/apple-touch-icon.png",
+      "src": "images/apple-touch-icon.png?v=2",
       "sizes": "180x180",
       "type": "image/png"
     }

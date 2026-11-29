@@ -70,24 +70,75 @@ def parse_fabrics(md):
 def esc(s):
     return html.escape(str(s), quote=True)
 
+# Mirrors parseSetting / parsePresser / firstSentence / statTile in app.js.
+def parse_setting(raw):
+    s = str(raw or '').strip()
+    m = re.match(r'^(\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?)\s*(mm)?(.*)$', s, re.I)
+    if not m:
+        return {'value': s or '—', 'unit': '', 'caption': ''}
+    caption = re.sub(r'^\((.*?)\)', r'\1', m.group(3).strip(), count=1)
+    caption = re.sub(r'^[\s;,—–-]+', '', caption)
+    return {'value': m.group(1), 'unit': (m.group(2) or '').lower(), 'caption': caption}
+
+def parse_presser(raw):
+    s = str(raw or '').strip()
+    m = re.match(r'^(\S+)\s+foot\b[\s;,—–-]*(.*)$', s, re.I)
+    if not m:
+        return {'value': s or '—', 'unit': '', 'caption': ''}
+    return {'value': m.group(1), 'unit': '', 'caption': m.group(2).strip()}
+
+def first_sentence(s):
+    if not s:
+        return ''
+    m = re.match(r'^[^.!?]+[.!?]', s)
+    return m.group(0).strip() if m else s.strip()
+
+def stat_tile(label, p):
+    unit = f'<wbr><span class="stat-unit">{esc(p["unit"])}</span>' if p['unit'] else ''
+    caption = f'<div class="stat-caption">{esc(p["caption"])}</div>' if p['caption'] else ''
+    return f'''
+    <div class="stat-tile">
+      <div class="stat-label">{esc(label)}</div>
+      <div class="stat-value"><span class="stat-num">{esc(p['value'])}</span>{unit}</div>
+      {caption}
+    </div>'''
+
 def render_detail(f):
-    rows = ''.join(f'<tr><td>{esc(k)}</td><td>{esc(v)}</td></tr>' for k, v in f['settings'].items())
-    tags = ''.join(f'<span class="tag">{esc(t)}</span>' for t in f['tags'])
+    s = f['settings']
+    tagline = first_sentence(f['detail'])
+    machine = f['machine'] or 'Singer Heavy Duty 4452'
     thread = ''.join(f'<li>{esc(t)}</li>' for t in f['thread'])
     tips = ''.join(f'<li>{esc(t)}</li>' for t in f['tips'])
-    machine = f'<span class="section-machine">{esc(f["machine"])}</span>' if f['machine'] else ''
-    detail_block = ''
-    if f['detail']:
-        detail_block = f'''
+    tags = ''.join(f'<span class="tag">{esc(t)}</span>' for t in f['tags'])
+    tagline_block = f'<p class="fabric-tagline">{esc(tagline)}</p>' if tagline else ''
+    detail_block = f'''
     <div class="section">
       <h2 class="section-title">Detail</h2>
       <p class="detail-text">{esc(f['detail'])}</p>
-    </div>'''
-    return f'''
-    <div class="fabric-header">
-      <div class="fabric-group">{esc(f['group'])}</div>
-      <div class="fabric-name">{esc(f['name'])}</div>
+    </div>''' if f['detail'] else ''
+    tags_block = f'''
+    <div class="section tags-section">
+      <h2 class="section-title">Tags</h2>
       <div class="tags">{tags}</div>
+    </div>''' if f['tags'] else ''
+    return f'''
+    <div class="fabric-eyebrow">
+      <span class="eyebrow-group">{esc(f['group'])}</span>
+    </div>
+
+    <h1 class="fabric-name" tabindex="-1">{esc(f['name'])}</h1>
+
+    {tagline_block}
+
+    <div class="fabric-byline">
+      <span>Machine: {esc(machine)}</span>
+    </div>
+
+    <div class="stat-grid">
+      {stat_tile('Stitch Length', parse_setting(s.get('Stitch length')))}
+      {stat_tile('Tension', parse_setting(s.get('Tension')))}
+      {stat_tile('Width', parse_setting(s.get('Stitch width')))}
+      {stat_tile('Presser Foot', parse_presser(s.get('Presser foot')))}
     </div>
 
     <div class="section">
@@ -104,17 +155,11 @@ def render_detail(f):
     </div>
 
     <div class="section">
-      <div class="section-title-row">
-        <h2 class="section-title">Machine Settings</h2>
-        {machine}
-      </div>
-      <table class="settings-table"><tbody>{rows}</tbody></table>
-    </div>
-
-    <div class="section">
       <h2 class="section-title">Quick Tips</h2>
       <ul class="tips-list">{tips}</ul>
-    </div>{detail_block}
+    </div>
+{detail_block}
+{tags_block}
   '''
 
 def og_description(f):
@@ -159,7 +204,6 @@ def replace_once(page, old, new, what):
 # Must match the #placeholder + #fabric-detail markup in index.html exactly.
 placeholder_block = '''<div id="placeholder">
             <div id="placeholder-logo">Fabric<br>Spec</div>
-            <p id="placeholder-hint">Select a fabric above.</p>
           </div>
           <div id="fabric-detail" hidden></div>'''
 

@@ -1,13 +1,3 @@
-/* ── Fonts ─────────────────────────────────────────────────────────────────── */
-
-@font-face {
-  font-family: 'Playfair Display';
-  font-style: normal;
-  font-weight: 700 900;
-  font-display: swap;
-  src: url('fonts/playfair-display.woff2') format('woff2');
-}
-
 /* ── Reset ─────────────────────────────────────────────────────────────────── */
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,26 +20,37 @@
 
 :root {
   color-scheme: dark;
-  --bg:         #111;
-  --surface:    #1c1c1c;
-  --surface-2:  #252525;
-  --border:     #2e2e2e;
-  --text:       #e8e8e8;
-  --text-muted: #999;
-  --accent:     #1a8cff;
-  --tag-bg:     #2a2a2a;
+  --bg:          #141211;
+  --surface:     #1c1a18;
+  --surface-2:   #26231f;
+  --border:      #3a3530;
+  --rule:        #5a5047;
+  --text:        #ece8dd;
+  --text-muted:  #938a7d;
+  --accent:      #d9541d;
+  --accent-text: #e2602a;   /* orange for text hovers, tuned to 4.5:1 */
+  --accent-2:    #a7b8a6;
+  --tag-bg:      transparent;
+  --measure:     640px;
+  --night:       #3461d1;
+
+  --display-font: -apple-system, BlinkMacSystemFont, "Helvetica Neue",
+                  "Arial Black", Helvetica, Arial, sans-serif;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg:         #f4f4f2;
-  --surface:    #ffffff;
-  --surface-2:  #ebebea;
-  --border:     #ddddd9;
-  --text:       #1a1a1a;
-  --text-muted: #666;
-  --accent:     #1a8cff;
-  --tag-bg:     #e4e4e2;
+  --bg:          #eae5d5;
+  --surface:    #e4dec9;
+  --surface-2: #d6cfb7;
+  --border:     #a8a089;
+  --rule:       #1a1816;
+  --text:       #1a1816;
+  --text-muted: #6b645a;
+  --accent:     #c13e12;
+  --accent-text: #a83510;
+  --accent-2:   #4f634e;
+  --tag-bg:     transparent;
 }
 
 /* ── Base ──────────────────────────────────────────────────────────────────── */
@@ -109,83 +110,74 @@ body {
   flex-shrink: 0;
 }
 
+#wordmark {
+  font-family: var(--display-font);
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+#wordmark:hover { color: var(--accent-text); }
+
 #toolbar-select-wrap {
   position: relative;
+  display: inline-flex;
+  align-items: center;
 }
 
 #toolbar-select {
   appearance: none;
   -webkit-appearance: none;
-  background: var(--surface-2);
+  background: transparent;
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  padding: 10px 36px 10px 16px;
-  font-size: 15px;
+  border: none;
+  border-radius: 0;
+  padding: 10px 28px 10px 0;
+  font-size: 13px;
   font-family: inherit;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
-  width: auto;
-  max-width: 220px;
+  width: 182px;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
   outline: none;
 }
 
-#toolbar-select:focus { border-color: var(--accent); }
+/* Size the picker to its label so the chevron hugs it and wider user text spacing still fits */
+@supports (field-sizing: content) {
+  #toolbar-select { width: auto; field-sizing: content; }
+}
 
-/* Shared chevron for selects */
+#toolbar-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .select-chevron {
   position: absolute;
-  right: 14px;
+  right: 2px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--accent);
+  color: var(--text);
   pointer-events: none;
 }
 
-/* Theme toggle */
-/* Font size control */
-#font-size-wrap {
-  position: relative;
+#toolbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-left: auto;
   flex-shrink: 0;
-}
-
-#font-size-btn {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  padding: 11px;
-  display: flex;
-  align-items: center;
-  border-radius: 50%;
-  transition: color 0.2s, background 0.2s;
-}
-
-#font-size-btn:hover { color: var(--accent); background: var(--surface-2); }
-
-#font-size-panel {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 16px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
-  white-space: nowrap;
-  z-index: 100;
-}
-
-.font-label-sm { font-size: 11px; color: var(--text-muted); font-weight: 700; line-height: 1; }
-.font-label-lg { font-size: 20px; color: var(--text-muted); font-weight: 700; line-height: 1; }
-
-#font-size-slider {
-  width: 110px;
-  cursor: pointer;
-  accent-color: var(--accent);
 }
 
 #print-btn,
@@ -197,24 +189,166 @@ body {
   padding: 11px;
   display: flex;
   align-items: center;
-  border-radius: 50%;
+  border-radius: 0;
   transition: color 0.2s, background 0.2s;
   flex-shrink: 0;
 }
 
-#print-btn:hover                         { color: var(--accent); background: var(--surface-2); }
-#theme-toggle:hover                      { color: var(--accent); background: var(--surface-2); }
-[data-theme="dark"] #theme-toggle:hover  { color: #ffd600;       background: var(--surface-2); }
+#print-btn:hover                         { color: var(--accent-2); }
+#theme-toggle:hover                      { color: var(--night); }
+[data-theme="dark"] #theme-toggle:hover  { color: #ffd600; }
 
-/* Only show the print button when a fabric is on screen. */
+/* Print: on hover a sheet feeds out of the printer and three lines print onto it */
+.icon-print { overflow: visible; }
+
+.print-sheet { transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1); }
+
+.print-line {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.25s ease-out;
+}
+
+#print-btn:hover .print-sheet,
+#print-btn:focus-visible .print-sheet { transform: translateY(4px); }
+
+#print-btn:hover .print-line,
+#print-btn:focus-visible .print-line { transform: none; }
+
+#print-btn:hover .print-line:nth-child(2),
+#print-btn:focus-visible .print-line:nth-child(2) { transition-delay: 0.15s; }
+#print-btn:hover .print-line:nth-child(3),
+#print-btn:focus-visible .print-line:nth-child(3) { transition-delay: 0.3s; }
+#print-btn:hover .print-line:nth-child(4),
+#print-btn:focus-visible .print-line:nth-child(4) { transition-delay: 0.45s; }
+
+/* Theme toggle: in light mode the moon turns blue on hover and a few stars twinkle in */
+.toggle-icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.toggle-stars svg {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  fill: var(--night);
+  opacity: 0;
+  transform: scale(0.2) rotate(-45deg);
+  transition: opacity 0.2s ease, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  pointer-events: none;
+}
+
+.toggle-stars svg:nth-child(1) { top: -7px; left: -8px; width: 8px; height: 8px; }
+.toggle-stars svg:nth-child(2) { top: -9px; right: -5px; width: 5px; height: 5px; transition-delay: 0.06s; }
+.toggle-stars svg:nth-child(3) { bottom: -5px; right: -9px; width: 6px; height: 6px; transition-delay: 0.12s; }
+
+[data-theme="light"] #theme-toggle:hover .toggle-stars svg,
+[data-theme="light"] #theme-toggle:focus-visible .toggle-stars svg {
+  opacity: 1;
+  transform: none;
+  animation: star-twinkle 1.8s ease-in-out infinite;
+}
+
+[data-theme="light"] #theme-toggle:hover .toggle-stars svg:nth-child(1) { animation-delay: 0.4s; }
+[data-theme="light"] #theme-toggle:hover .toggle-stars svg:nth-child(2) { animation-delay: 0.9s; }
+[data-theme="light"] #theme-toggle:hover .toggle-stars svg:nth-child(3) { animation-delay: 1.3s; }
+
+@keyframes star-twinkle {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+
+/* In dark mode the sun shoots little rays outward on hover */
+.toggle-rays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.toggle-rays span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 4px;
+  margin: -2px 0 0 -1px;
+  border-radius: 1px;
+  background: #ffd600;
+  opacity: 0;
+}
+
+.toggle-rays span:nth-child(1) { --ray: 0deg; }
+.toggle-rays span:nth-child(2) { --ray: 45deg; }
+.toggle-rays span:nth-child(3) { --ray: 90deg; }
+.toggle-rays span:nth-child(4) { --ray: 135deg; }
+.toggle-rays span:nth-child(5) { --ray: 180deg; }
+.toggle-rays span:nth-child(6) { --ray: 225deg; }
+.toggle-rays span:nth-child(7) { --ray: 270deg; }
+.toggle-rays span:nth-child(8) { --ray: 315deg; }
+
+[data-theme="dark"] #theme-toggle:hover .toggle-rays span,
+[data-theme="dark"] #theme-toggle:focus-visible .toggle-rays span {
+  animation: ray-shoot 1.1s ease-out infinite;
+}
+
+[data-theme="dark"] #theme-toggle:hover .toggle-rays span:nth-child(even),
+[data-theme="dark"] #theme-toggle:focus-visible .toggle-rays span:nth-child(even) {
+  animation-delay: 0.3s;
+}
+
+@keyframes ray-shoot {
+  0%   { opacity: 0; transform: rotate(var(--ray)) translateY(-10px) scaleY(0.5); }
+  25%  { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--ray)) translateY(-14px) scaleY(0.85); }
+}
+
+/* After a switch, the new icon spins into place */
+.theme-switching #theme-toggle .icon { animation: icon-spin-in 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+
+@keyframes icon-spin-in {
+  from { opacity: 0; transform: rotate(-120deg) scale(0.4); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* The new theme is revealed as a growing circle (see toggleTheme in app.js) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 .is-empty #print-btn { display: none; }
+
+/* Phones: wordmark + tools on the first row, the fabric picker on its own row below */
+@media (max-width: 767px) {
+  #toolbar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 0;
+    padding: 6px 16px 4px;
+    row-gap: 0;
+  }
+
+  /* Zero-height full-width item forces the picker onto its own row at its natural width,
+     so the chevron stays next to the label */
+  #toolbar::after {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  #toolbar-select-wrap { order: 2; }
+}
 
 /* ── Detail panel ──────────────────────────────────────────────────────────── */
 
 #detail-panel {
   flex: 1;
   overflow-y: auto;
-  padding: 28px 20px;
+  padding: 32px 24px 24px;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -222,296 +356,373 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 24px;
-  padding: 12% 24px 24%;
+  justify-content: center;
+  gap: 28px;
+  padding: 24px;
   height: 100%;
+  overflow: hidden;
   color: var(--text-muted);
   font-size: 13px;
 }
 
 #placeholder-logo {
-  font-family: 'Playfair Display', Georgia, serif;
+  position: relative;
+  isolation: isolate;
+  font-family: var(--display-font);
   font-size: clamp(72px, 22vw, 140px);
   font-weight: 900;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
   text-align: center;
   color: var(--text);
 }
 
-#placeholder p {
-  max-width: 260px;
-  text-align: center;
-  line-height: 1.6;
+/* Technical drawing screened behind the logo. Used as a mask so it takes the theme's text color. */
+#placeholder-logo::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: min(92vw, 760px);
+  aspect-ratio: 800 / 520;
+  transform: translate(-50%, -50%);
+  background-color: currentColor;
+  opacity: 0.16;
+  -webkit-mask: url('images/sewing-machine.svg') center / contain no-repeat;
+  mask: url('images/sewing-machine.svg') center / contain no-repeat;
+  pointer-events: none;
 }
 
-/* ── Footer ────────────────────────────────────────────────────────────────── */
+/* ── Footer bar ────────────────────────────────────────────────────────────── */
 
 #detail-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 56px;
-  padding: 14px 0 14px;
-  border-top: 1px solid var(--border);
+  gap: 12px;
+  margin-top: 40px;
+  padding: 14px 0 6px;
+  border-top: 2px solid var(--rule);
   font-size: 12px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--text-muted);
 }
 
+#detail-footer .footer-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+#detail-footer .footer-status { color: var(--accent); }
+
 #contact-link {
-  color: var(--accent);
+  color: var(--text-muted);
   text-decoration: none;
   font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-#contact-link:hover { text-decoration: underline; }
+#contact-link:hover { color: var(--accent-text); }
 
-/* ── Mobile empty state background ────────────────────────────────────────── */
+/* ── Empty state ───────────────────────────────────────────────────────────── */
 
-@media (max-width: 767px) {
-  .is-empty #detail-panel {
-    padding: 0;
-    background-image: url('images/bg-dark.jpg');
-    background-size: cover;
-    background-position: center;
-  }
-
-  [data-theme="light"] .is-empty #detail-panel {
-    background-image: url('images/bg-light.jpg');
-  }
-
-  .is-empty #placeholder {
-    background: rgba(0, 0, 0, 0.45);
-    color: rgba(255, 255, 255, 0.7);
-  }
-
-  .is-empty #placeholder-logo {
-    color: #fff;
-  }
-
-  [data-theme="light"] .is-empty #placeholder {
-    background: rgba(255, 255, 255, 0.3);
-    color: rgba(0, 0, 0, 0.55);
-  }
-
-  [data-theme="light"] .is-empty #placeholder-logo {
-    color: #1a1a1a;
-    text-shadow: none;
-  }
-}
+.is-empty #detail-panel { padding: 0; }
 
 #fabric-detail:focus { outline: none; }
 
 /* ── Fabric detail content ─────────────────────────────────────────────────── */
 
-.fabric-header {
-  margin-bottom: 24px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--border);
-}
-
-.fabric-group {
-  font-size: 11px;
+/* Eyebrow row at the top */
+.fabric-eyebrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+  line-height: 1.2;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 4px;
+  color: var(--text);
+  padding-bottom: 12px;
+  margin-bottom: 26px;
+  border-bottom: 2px solid var(--rule);
 }
 
+.fabric-eyebrow .eyebrow-status { color: var(--accent); }
+
+/* Big display name */
 .fabric-name {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 32px;
+  font-family: var(--display-font);
+  font-size: clamp(52px, 11vw, 88px);
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+
+/* The name receives focus after a fabric is picked (for screen readers); it isn't a control, so no ring */
+.fabric-name:focus { outline: none; }
+
+/* Tagline (first sentence of Detail prose) */
+.fabric-tagline {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.32;
+  color: var(--text);
+  margin-bottom: 30px;
+  max-width: var(--measure);
+}
+
+/* Byline band */
+.fabric-byline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  line-height: 1.2;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  margin-bottom: 12px;
-  line-height: 1.15;
-}
-
-.tags { display: flex; flex-wrap: wrap; gap: 6px; }
-
-.tag {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: 3px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  background: var(--tag-bg);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
   color: var(--text-muted);
-  border: 1px solid var(--border);
-  user-select: none;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
 }
+
+/* Stat grid (machine dials) */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 36px;
+}
+
+/* Each tile spans three shared rows (label, value, note) so both tiles in a row line up
+   even when one label wraps or only one tile has a note */
+.stat-tile {
+  padding: 20px 18px 22px;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
+}
+
+.stat-tile:nth-child(2n) { border-right: none; }
+
+.stat-label {
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+/* Numbers never break ("2.5–3.0" stays whole); size tracks the tile width on phones.
+   Only the unit may drop to the next line, and only if space runs out. */
+.stat-value {
+  font-family: var(--display-font);
+  font-size: clamp(17px, calc(9.4vw - 13px), 34px);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--text);
+}
+
+.stat-num { white-space: nowrap; }
+
+.stat-unit {
+  font-size: 0.44em;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-left: 6px;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  font-family: var(--display-font);
+}
+
+.stat-caption {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  margin-top: 8px;
+}
+
+/* Captions are sentence fragments in fabrics.md ("recommended") */
+.stat-caption::first-letter { text-transform: uppercase; }
 
 /* Sections */
-.section { margin-bottom: 28px; }
-
-.section-title-row {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.section-title-row .section-title { margin-bottom: 0; }
-
-.section-machine {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.section-machine::before {
-  content: ":";
-  margin-right: 10px;
-}
+.section { margin-bottom: 32px; }
 
 .section-title {
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.2;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Needle k/v rows */
+.kv-list { display: flex; flex-direction: column; gap: 10px; max-width: var(--measure); }
+
+.kv-row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.kv-key {
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin-bottom: 10px;
 }
 
-.kv-list { display: flex; flex-direction: column; gap: 6px; }
-.kv-row  { display: flex; gap: 8px; font-size: var(--content-font-size, 13px); }
-.kv-key  { color: var(--text-muted); min-width: 80px; flex-shrink: 0; }
-.kv-val  { color: var(--text); }
+.kv-val { color: var(--text); }
 
-/* Machine settings table */
-.settings-table { border-collapse: collapse; width: 100%; }
-
-.settings-table td {
-  padding: 8px 10px;
-  font-size: var(--content-font-size, 13px);
-  border-bottom: 1px solid var(--border);
+/* Thread list */
+.thread-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: var(--measure);
 }
 
-.settings-table td:first-child  { color: var(--text-muted); width: 130px; }
-.settings-table td:last-child    { font-weight: 500; }
-.settings-table tr:last-child td { border-bottom: none; }
+.thread-list li {
+  font-size: 16px;
+  line-height: 1.5;
+  padding-left: 20px;
+  position: relative;
+  color: var(--text);
+}
+
+.thread-list li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
 
 /* Tips */
 .tips-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  max-width: var(--measure);
 }
 
 .tips-list li {
-  font-size: var(--content-font-size, 13px);
-  padding-left: 16px;
-  position: relative;
+  font-size: 16px;
   line-height: 1.5;
+  padding-left: 20px;
+  position: relative;
+  color: var(--text);
 }
 
 .tips-list li::before {
-  content: "–";
+  content: "";
   position: absolute;
-  left: 0;
-  color: var(--accent);
+  left: 4px;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
-/* Thread */
-.thread-list {
-  list-style: none;
+/* Detail prose */
+.detail-text {
+  font-size: 16px;
+  color: var(--text);
+  line-height: 1.75;
+  max-width: var(--measure);
+}
+
+/* Tags */
+.tags-section { margin-bottom: 20px; }
+
+.tags {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+  line-height: 1.8;
 }
 
-.thread-list li { font-size: var(--content-font-size, 13px); padding-left: 16px; position: relative; }
+.tag { display: inline-block; }
 
-.thread-list li::before {
+.tag:not(:last-child)::after {
   content: "·";
-  position: absolute;
-  left: 0;
+  content: "·" / "";   /* empty alt text: screen readers skip the dot */
   color: var(--accent);
-  font-size: 18px;
-  line-height: 1.1;
+  margin: 0 8px;
+  font-weight: 900;
 }
-
-/* Detail paragraph */
-.detail-text { font-size: var(--content-font-size, 13px); color: var(--text); line-height: 1.75; }
 
 /* Scrollbar */
 ::-webkit-scrollbar       { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 0; }
 
-/* ── Reduced motion ────────────────────────────────────────────────────────── */
-
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   #toolbar-title, #theme-toggle { transition: none; }
+  .toggle-stars svg { transition: none; animation: none !important; }
+  .toggle-rays span { animation: none !important; }
+  .print-sheet, .print-line { transition: none !important; }
+  .theme-switching #theme-toggle .icon { animation: none; }
 }
 
 /* ── Desktop (≥ 768 px) ────────────────────────────────────────────────────── */
 
-#detail-bg { display: none; }
-
 @media (min-width: 768px) {
-  /* Left content column */
-  #detail-main { flex: 0 0 clamp(420px, 45%, 560px); border-right: 1px solid var(--border); }
-
-  /* Right decorative column */
-  #detail-bg {
-    display: block;
-    flex: 1;
-    background-image: url('images/bg-dark.jpg');
-    background-size: cover;
-    background-position: center;
-    position: relative;
+  #toolbar-select-wrap {
+    margin-left: 8px;
+    padding-left: 16px;
+    border-left: 1px solid var(--rule);
   }
 
-  [data-theme="light"] #detail-bg        { background-image: url('images/bg-light.jpg'); }
-  [data-theme="light"] #detail-bg::after { background: rgba(255, 255, 255, 0.08); }
+  #detail-panel { padding: 40px 36px 28px; }
 
-  #detail-bg::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-  }
-
-  #detail-bg-logo {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 1;
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: clamp(72px, 7.5vw, 110px);
-    font-weight: 900;
-    line-height: 0.95;
-    letter-spacing: -0.02em;
-    text-align: center;
-    color: #fff;
-    opacity: 0.5;
-    max-width: 420px;
-    width: 90%;
-    pointer-events: none;
-  }
-
-  [data-theme="light"] #detail-bg-logo { color: #1a1a1a; opacity: 0.15; }
-
-  .is-empty #detail-bg-logo { display: none; }
-
-  #detail-panel { padding: 32px 28px; }
-
-  .fabric-name    { font-size: 36px; }
-  .settings-table { max-width: 420px; }
-  .detail-text    { max-width: 560px; }
+  .fabric-name { font-size: clamp(60px, 7.4vw, 82px); }
+  .stat-value  { font-size: 38px; }
+  .stat-label  { font-size: 12px; }
 }
 
 /* ── Print ─────────────────────────────────────────────────────────────────── */
-/* A clean one- or two-page handout for the sewing machine. */
-
 @media print {
   @page { margin: 0.5in; }
 
@@ -523,10 +734,12 @@ body {
     --surface:    #fff;
     --surface-2: #fff;
     --border:     #bbb;
+    --rule:       #000;
     --text:       #000;
     --text-muted: #333;
     --accent:     #000;
     --tag-bg:     #fff;
+    --measure:    none;
   }
 
   html, body {
@@ -537,7 +750,6 @@ body {
   }
 
   #toolbar,
-  #detail-bg,
   #placeholder,
   #detail-footer { display: none !important; }
 
@@ -557,46 +769,54 @@ body {
     max-width: 100%;
   }
 
-  .fabric-header {
+  .fabric-eyebrow {
     border-bottom: 1px solid #000;
-    padding-bottom: 8pt;
-    margin-bottom: 14pt;
-  }
-
-  .fabric-group { color: #000;     font-size: 8pt;  letter-spacing: 0.1em; }
-  .fabric-name  { font-size: 26pt; margin-bottom: 6pt; line-height: 1.1; }
-
-  .tags { gap: 4pt; }
-  .tag {
-    background: transparent;
-    border: 1px solid #999;
-    color: #333;
+    padding-bottom: 6pt;
+    margin-bottom: 12pt;
     font-size: 8pt;
-    padding: 1pt 5pt;
   }
 
-  .section            { margin-bottom: 10pt; page-break-inside: avoid; }
-  .section-title      { color: #000; font-size: 8pt; margin-bottom: 4pt; }
-  .section-machine    { color: #333; font-size: 8pt; }
-  .section-machine::before { content: ":"; margin-right: 8pt; }
+  .fabric-name    { font-size: 40pt; margin-bottom: 10pt; line-height: 0.9; }
+  .fabric-tagline { font-size: 11pt; margin-bottom: 10pt; max-width: 100%; }
+
+  .fabric-byline {
+    font-size: 8pt;
+    padding: 4pt 0;
+    border-top: 1px solid #000;
+    border-bottom: 1px solid #000;
+  }
+
+  .stat-grid { margin-bottom: 10pt; }
+  .stat-tile { padding: 8pt; min-height: 0; border-right: 1px solid #999; border-bottom: 1px solid #999; }
+  .stat-label { font-size: 7pt; margin-bottom: 4pt; }
+  .stat-value { font-size: 20pt; }
+  .stat-unit  { font-size: 10pt; }
+
+  .section { margin-bottom: 10pt; page-break-inside: avoid; }
+  .section-title {
+    color: #000;
+    font-size: 8pt;
+    margin-bottom: 4pt;
+    padding-bottom: 2pt;
+    border-bottom: 1px solid #000;
+  }
 
   .kv-row,
   .thread-list li,
   .tips-list li,
-  .settings-table td,
-  .detail-text       { font-size: 10pt; line-height: 1.4; }
+  .stat-caption,
+  .detail-text { font-size: 10pt; line-height: 1.4; }
 
-  .kv-key { color: #333; }
-
-  .settings-table { border-collapse: collapse; width: 100%; max-width: 100%; }
-  .settings-table td { padding: 3pt 6pt; border-bottom: 1px solid #ddd; }
-  .settings-table td:first-child { color: #333; }
+  .kv-key { color: #333; font-size: 7pt; }
 
   .tips-list li::before,
-  .thread-list li::before { color: #000; }
+  .thread-list li::before { background: #000; }
 
   .detail-text { color: #222; max-width: 100%; }
 
-  /* The Detail prose is nice-to-have on paper; let it flow but keep settings on page one. */
+  .tags-section { margin-bottom: 8pt; }
+  .tags { font-size: 7pt; }
+  .tag:not(:last-child)::after { color: #000; }
+
   a[href]::after { content: ""; }
 }

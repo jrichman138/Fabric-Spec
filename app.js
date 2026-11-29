@@ -101,6 +101,7 @@ function parseFabrics(md) {
 // ── State ─────────────────────────────────────────────────────────────────────
 
 let allFabrics = [];
+let focusNameOnRender = false;
 
 // ── DOM refs ──────────────────────────────────────────────────────────────────
 
@@ -113,9 +114,6 @@ const placeholderEl = document.getElementById('placeholder');
 const footerEl      = document.getElementById('detail-footer');
 const footerCredit  = document.getElementById('footer-credit');
 const contactLink   = document.getElementById('contact-link');
-const fontSizeBtn   = document.getElementById('font-size-btn');
-const fontSizePanel = document.getElementById('font-size-panel');
-const fontSizeSlider = document.getElementById('font-size-slider');
 const printBtn       = document.getElementById('print-btn');
 
 if (printBtn) {
@@ -160,21 +158,76 @@ function showPlaceholder() {
   document.title = 'Fabric Spec';
 }
 
+// "2.5–3.0 mm for seams; 3.0–3.5 mm for topstitching" → value "2.5–3.0", unit "mm",
+// caption "for seams; 3.0–3.5 mm for topstitching"
+function parseSetting(raw) {
+  const s = String(raw || '').trim();
+  const m = s.match(/^(\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?)\s*(mm)?(.*)$/i);
+  if (!m) return { value: s || '—', unit: '', caption: '' };
+  const caption = m[3].trim()
+    .replace(/^\((.*?)\)/, '$1')
+    .replace(/^[\s;,—–-]+/, '');
+  return { value: m[1], unit: (m[2] || '').toLowerCase(), caption };
+}
+
+// "Walking foot strongly recommended; …" → value "Walking", caption "strongly recommended; …"
+function parsePresser(raw) {
+  const s = String(raw || '').trim();
+  const m = s.match(/^(\S+)\s+foot\b[\s;,—–-]*(.*)$/i);
+  if (!m) return { value: s || '—', unit: '', caption: '' };
+  return { value: m[1], unit: '', caption: m[2].trim() };
+}
+
+function firstSentence(str) {
+  if (!str) return '';
+  const m = String(str).match(/^[^.!?]+[.!?]/);
+  return m ? m[0].trim() : String(str).trim();
+}
+
+function statTile(label, parsed) {
+  // <wbr> lets the unit drop below the number when space is tight; the number itself never breaks.
+  const unit = parsed.unit ? `<wbr><span class="stat-unit">${esc(parsed.unit)}</span>` : '';
+  const caption = parsed.caption ? `<div class="stat-caption">${esc(parsed.caption)}</div>` : '';
+  return `
+    <div class="stat-tile">
+      <div class="stat-label">${esc(label)}</div>
+      <div class="stat-value"><span class="stat-num">${esc(parsed.value)}</span>${unit}</div>
+      ${caption}
+    </div>
+  `;
+}
+
 function renderDetail(fabric) {
   placeholderEl.hidden = true;
   detailEl.hidden      = false;
   footerEl.hidden      = false;
   detailViewEl.classList.remove('is-empty');
 
-  const settingRows = Object.entries(fabric.settings)
-    .map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`)
-    .join('');
+  const stitchLen  = parseSetting(fabric.settings['Stitch length']);
+  const stitchW    = parseSetting(fabric.settings['Stitch width']);
+  const tension    = parseSetting(fabric.settings['Tension']);
+  const presser    = parsePresser(fabric.settings['Presser foot']);
+  const tagline    = firstSentence(fabric.detail);
+  const machine    = fabric.machine || 'Singer Heavy Duty 4452';
 
   detailEl.innerHTML = `
-    <div class="fabric-header">
-      <div class="fabric-group">${esc(fabric.group)}</div>
-      <div class="fabric-name">${esc(fabric.name)}</div>
-      <div class="tags">${fabric.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+    <div class="fabric-eyebrow">
+      <span class="eyebrow-group">${esc(fabric.group)}</span>
+    </div>
+
+    <h1 class="fabric-name" tabindex="-1">${esc(fabric.name)}</h1>
+
+    ${tagline ? `<p class="fabric-tagline">${esc(tagline)}</p>` : ''}
+
+    <div class="fabric-byline">
+      <span>Machine: ${esc(machine)}</span>
+    </div>
+
+    <div class="stat-grid">
+      ${statTile('Stitch Length', stitchLen)}
+      ${statTile('Tension', tension)}
+      ${statTile('Width', stitchW)}
+      ${statTile('Presser Foot', presser)}
     </div>
 
     <div class="section">
@@ -191,14 +244,6 @@ function renderDetail(fabric) {
     </div>
 
     <div class="section">
-      <div class="section-title-row">
-        <h2 class="section-title">Machine Settings</h2>
-        ${fabric.machine ? `<span class="section-machine">${esc(fabric.machine)}</span>` : ''}
-      </div>
-      <table class="settings-table"><tbody>${settingRows}</tbody></table>
-    </div>
-
-    <div class="section">
       <h2 class="section-title">Quick Tips</h2>
       <ul class="tips-list">${fabric.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     </div>
@@ -208,10 +253,22 @@ function renderDetail(fabric) {
       <h2 class="section-title">Detail</h2>
       <p class="detail-text">${esc(fabric.detail)}</p>
     </div>` : ''}
+
+    ${fabric.tags.length ? `
+    <div class="section tags-section">
+      <h2 class="section-title">Tags</h2>
+      <div class="tags">${fabric.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+    </div>` : ''}
   `;
 
   detailPanelEl.scrollTop = 0;
   document.title = `${fabric.name} · Fabric Spec`;
+
+  // After the user picks a fabric, start screen readers (and keyboard focus) at its name.
+  if (focusNameOnRender) {
+    focusNameOnRender = false;
+    detailEl.querySelector('.fabric-name').focus({ preventScroll: true });
+  }
 }
 
 // ── Routing ───────────────────────────────────────────────────────────────────
@@ -246,6 +303,7 @@ function applyRoute() {
 }
 
 function selectFabric(fabric) {
+  focusNameOnRender = true;
   navigateToFabric(fabric);
   toolbarSelect.value = '';
 }
@@ -261,39 +319,38 @@ function applyTheme(theme) {
 }
 
 function toggleTheme() {
-  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-  applyTheme(next);
-  localStorage.setItem('theme', next);
+  const root = document.documentElement;
+  const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+
+  const swap = () => {
+    applyTheme(next);
+    localStorage.setItem('theme', next);
+    root.classList.add('theme-switching');
+    setTimeout(() => root.classList.remove('theme-switching'), 600);
+  };
+
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    swap();
+    return;
+  }
+
+  // Reveal the new theme as a circle growing out of the toggle icon.
+  const r = themeToggle.querySelector('.toggle-icon').getBoundingClientRect();
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+  document.startViewTransition(swap).ready.then(() => {
+    root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)', pseudoElement: '::view-transition-new(root)' }
+    );
+  });
 }
 
 // ── Footer setup ──────────────────────────────────────────────────────────────
-footerCredit.textContent = `© ${new Date().getFullYear()}`;
+footerCredit.innerHTML = `<span>Fabric Spec</span>`;
 contactLink.href = `mailto:${'jrichman138'}@${'gmail.com'}`;
-
-(function initFontSize() {
-  const saved = localStorage.getItem('font-size');
-  if (saved) {
-    fontSizeSlider.value = saved;
-    document.documentElement.style.setProperty('--content-font-size', saved + 'px');
-  }
-
-  fontSizeBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    const opening = fontSizePanel.hidden;
-    fontSizePanel.hidden = !opening;
-    fontSizeBtn.setAttribute('aria-expanded', opening);
-  });
-
-  document.addEventListener('click', () => {
-    fontSizePanel.hidden = true;
-    fontSizeBtn.setAttribute('aria-expanded', 'false');
-  });
-
-  fontSizeSlider.addEventListener('input', () => {
-    document.documentElement.style.setProperty('--content-font-size', fontSizeSlider.value + 'px');
-    localStorage.setItem('font-size', fontSizeSlider.value);
-  });
-}());
 
 (function initTheme() {
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -328,9 +385,38 @@ async function init() {
 
   buildOptions(toolbarSelect);
 
-  toolbarSelect.addEventListener('change', () => {
+  // A closed <select> changes value on arrow keys and type-ahead (always on Windows). Treat
+  // those changes as a preview and open the fabric on Enter, so keyboard users can browse.
+  // Mouse and touch picks still open immediately.
+  let keyedChange = false;
+  let previewing = false;
+
+  const openSelected = () => {
+    previewing = false;
     const idx = parseInt(toolbarSelect.value, 10);
     if (!isNaN(idx) && allFabrics[idx]) selectFabric(allFabrics[idx]);
+  };
+
+  toolbarSelect.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      openSelected();
+    } else if (/^(Arrow|Page|Home|End)/.test(e.key) || e.key.length === 1) {
+      keyedChange = true;
+      setTimeout(() => { keyedChange = false; });
+    }
+  });
+
+  toolbarSelect.addEventListener('change', () => {
+    if (keyedChange) previewing = true;
+    else openSelected();
+  });
+
+  toolbarSelect.addEventListener('blur', () => {
+    if (previewing) {
+      previewing = false;
+      toolbarSelect.value = '';
+    }
   });
 
   const initialMeta = document.querySelector('meta[name="initial-fabric"]');
@@ -348,8 +434,15 @@ async function init() {
 
 init();
 
-if ('serviceWorker' in navigator && !location.pathname.startsWith('/fabric/')) {
+const isLocalhost = location.hostname === 'localhost'
+  || location.hostname === '127.0.0.1'
+  || location.hostname === '[::1]';
+
+if ('serviceWorker' in navigator && !location.pathname.startsWith('/fabric/') && !isLocalhost) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
+} else if ('serviceWorker' in navigator && isLocalhost) {
+  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+  if (window.caches) caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
 }
