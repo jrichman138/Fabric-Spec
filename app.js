@@ -385,6 +385,11 @@ async function init() {
 
   buildOptions(toolbarSelect);
 
+  // Show the picker's focus ring only to keyboard users (see style.css).
+  const rootClasses = document.documentElement.classList;
+  document.addEventListener('pointerdown', () => rootClasses.add('using-pointer'), true);
+  document.addEventListener('keydown', () => rootClasses.remove('using-pointer'), true);
+
   // A closed <select> changes value on arrow keys and type-ahead (always on Windows). Treat
   // those changes as a preview and open the fabric on Enter, so keyboard users can browse.
   // Mouse and touch picks still open immediately.
