@@ -123,7 +123,13 @@ body {
   flex-shrink: 0;
 }
 
-#wordmark:hover { color: var(--accent-text); }
+@media (hover: hover) {
+  #wordmark:hover { color: var(--accent-text); }
+}
+
+/* Wordmark + icons group. `display: contents` on desktop lets them lay out as
+   direct flex children of #toolbar (next to the picker, with tools pushed right). */
+.toolbar-top { display: contents; }
 
 #toolbar-select-wrap {
   position: relative;
@@ -194,9 +200,13 @@ body {
   flex-shrink: 0;
 }
 
-#print-btn:hover                         { color: var(--accent-2); }
-#theme-toggle:hover                      { color: var(--night); }
-[data-theme="dark"] #theme-toggle:hover  { color: #ffd600; }
+/* Hover color changes are gated by `hover: hover` so a touch tap doesn't leave
+   the button stuck in its hover color on mobile. */
+@media (hover: hover) {
+  #print-btn:hover                         { color: var(--accent-2); }
+  #theme-toggle:hover                      { color: var(--night); }
+  [data-theme="dark"] #theme-toggle:hover  { color: #ffd600; }
+}
 
 /* Print: on hover a sheet feeds out of the printer and three lines print onto it */
 .icon-print { overflow: visible; }
@@ -210,18 +220,21 @@ body {
   transition: transform 0.25s ease-out;
 }
 
-#print-btn:hover .print-sheet,
 #print-btn:focus-visible .print-sheet { transform: translateY(4px); }
+#print-btn:focus-visible .print-line  { transform: none; }
 
-#print-btn:hover .print-line,
-#print-btn:focus-visible .print-line { transform: none; }
-
-#print-btn:hover .print-line:nth-child(2),
 #print-btn:focus-visible .print-line:nth-child(2) { transition-delay: 0.15s; }
-#print-btn:hover .print-line:nth-child(3),
 #print-btn:focus-visible .print-line:nth-child(3) { transition-delay: 0.3s; }
-#print-btn:hover .print-line:nth-child(4),
 #print-btn:focus-visible .print-line:nth-child(4) { transition-delay: 0.45s; }
+
+@media (hover: hover) {
+  #print-btn:hover .print-sheet { transform: translateY(4px); }
+  #print-btn:hover .print-line  { transform: none; }
+
+  #print-btn:hover .print-line:nth-child(2) { transition-delay: 0.15s; }
+  #print-btn:hover .print-line:nth-child(3) { transition-delay: 0.3s; }
+  #print-btn:hover .print-line:nth-child(4) { transition-delay: 0.45s; }
+}
 
 /* Theme toggle: in light mode the moon turns blue on hover and a few stars twinkle in */
 .toggle-icon {
@@ -244,16 +257,23 @@ body {
 .toggle-stars svg:nth-child(2) { top: -9px; right: -5px; width: 5px; height: 5px; transition-delay: 0.06s; }
 .toggle-stars svg:nth-child(3) { bottom: -5px; right: -9px; width: 6px; height: 6px; transition-delay: 0.12s; }
 
-[data-theme="light"] #theme-toggle:hover .toggle-stars svg,
 [data-theme="light"] #theme-toggle:focus-visible .toggle-stars svg {
   opacity: 1;
   transform: none;
   animation: star-twinkle 1.8s ease-in-out infinite;
 }
 
-[data-theme="light"] #theme-toggle:hover .toggle-stars svg:nth-child(1) { animation-delay: 0.4s; }
-[data-theme="light"] #theme-toggle:hover .toggle-stars svg:nth-child(2) { animation-delay: 0.9s; }
-[data-theme="light"] #theme-toggle:hover .toggle-stars svg:nth-child(3) { animation-delay: 1.3s; }
+@media (hover: hover) {
+  [data-theme="light"] #theme-toggle:hover .toggle-stars svg {
+    opacity: 1;
+    transform: none;
+    animation: star-twinkle 1.8s ease-in-out infinite;
+  }
+
+  [data-theme="light"] #theme-toggle:hover .toggle-stars svg:nth-child(1) { animation-delay: 0.4s; }
+  [data-theme="light"] #theme-toggle:hover .toggle-stars svg:nth-child(2) { animation-delay: 0.9s; }
+  [data-theme="light"] #theme-toggle:hover .toggle-stars svg:nth-child(3) { animation-delay: 1.3s; }
+}
 
 @keyframes star-twinkle {
   0%, 100% { opacity: 1; }
@@ -288,14 +308,22 @@ body {
 .toggle-rays span:nth-child(7) { --ray: 270deg; }
 .toggle-rays span:nth-child(8) { --ray: 315deg; }
 
-[data-theme="dark"] #theme-toggle:hover .toggle-rays span,
 [data-theme="dark"] #theme-toggle:focus-visible .toggle-rays span {
   animation: ray-shoot 1.1s ease-out infinite;
 }
 
-[data-theme="dark"] #theme-toggle:hover .toggle-rays span:nth-child(even),
 [data-theme="dark"] #theme-toggle:focus-visible .toggle-rays span:nth-child(even) {
   animation-delay: 0.3s;
+}
+
+@media (hover: hover) {
+  [data-theme="dark"] #theme-toggle:hover .toggle-rays span {
+    animation: ray-shoot 1.1s ease-out infinite;
+  }
+
+  [data-theme="dark"] #theme-toggle:hover .toggle-rays span:nth-child(even) {
+    animation-delay: 0.3s;
+  }
 }
 
 @keyframes ray-shoot {
@@ -320,28 +348,6 @@ body {
 }
 
 .is-empty #print-btn { display: none; }
-
-/* Phones: wordmark + tools on the first row, the fabric picker on its own row below */
-@media (max-width: 767px) {
-  #toolbar {
-    flex-wrap: wrap;
-    height: auto;
-    min-height: 0;
-    padding: 6px 16px 4px;
-    row-gap: 0;
-  }
-
-  /* Zero-height full-width item forces the picker onto its own row at its natural width,
-     so the chevron stays next to the label */
-  #toolbar::after {
-    content: '';
-    order: 1;
-    flex-basis: 100%;
-    height: 0;
-  }
-
-  #toolbar-select-wrap { order: 2; }
-}
 
 /* ── Detail panel ──────────────────────────────────────────────────────────── */
 
@@ -432,7 +438,9 @@ body {
   white-space: nowrap;
 }
 
-#contact-link:hover { color: var(--accent-text); }
+@media (hover: hover) {
+  #contact-link:hover { color: var(--accent-text); }
+}
 
 /* ── Empty state ───────────────────────────────────────────────────────────── */
 
@@ -710,16 +718,71 @@ body {
 
 @media (min-width: 768px) {
   #toolbar-select-wrap {
+    order: 1;             /* sits between wordmark and tools inside #toolbar */
     margin-left: 8px;
     padding-left: 16px;
     border-left: 1px solid var(--rule);
   }
+
+  #toolbar-tools { order: 2; }
 
   #detail-panel { padding: 40px 36px 28px; }
 
   .fabric-name { font-size: clamp(60px, 7.4vw, 82px); }
   .stat-value  { font-size: 38px; }
   .stat-label  { font-size: 12px; }
+}
+
+/* ── Phones (< 768 px) ─────────────────────────────────────────────────────── */
+
+/* Wordmark + tools scroll away; the picker locks to the top of the viewport.
+   `#toolbar { display: contents }` folds its two rows into #detail-main (the
+   scroll container on mobile), so the picker's sticky containing block spans
+   the full scroll area instead of only the toolbar's height. Grid rows
+   (auto auto 1fr) let #detail-panel both fill remaining space (so the
+   placeholder centers) and grow past it for long content (so #detail-main
+   scrolls). */
+@media (max-width: 767px) {
+  #detail-main {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #detail-panel {
+    overflow: visible;
+    min-height: 0;
+  }
+
+  #toolbar {
+    display: contents;
+    background: none;
+    border-bottom: none;
+  }
+
+  .toolbar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 16px 4px;
+    background: var(--surface);
+  }
+
+  #toolbar-tools { margin-left: 0; }
+
+  #toolbar-select-wrap {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    padding: 0 16px 4px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
 }
 
 /* ── Print ─────────────────────────────────────────────────────────────────── */
