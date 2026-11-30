@@ -121,11 +121,15 @@ body {
   color: var(--text);
   text-decoration: none;
   flex-shrink: 0;
+  transition: color 0.3s ease;
 }
 
 @media (hover: hover) {
   #wordmark:hover { color: var(--accent-text); }
 }
+
+/* Theme changes shouldn't fade the wordmark behind the rest of the page */
+.theme-switching #wordmark { transition: none; }
 
 /* Wordmark + icons group. `display: contents` on desktop lets them lay out as
    direct flex children of #toolbar (next to the picker, with tools pushed right). */
@@ -710,7 +714,7 @@ body {
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  #toolbar-title, #theme-toggle { transition: none; }
+  #toolbar-title, #wordmark, #theme-toggle { transition: none; }
   .toggle-stars svg { transition: none; animation: none !important; }
   .toggle-rays span { animation: none !important; }
   .print-sheet, .print-line { transition: none !important; }

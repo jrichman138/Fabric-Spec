@@ -1,10 +1,10 @@
 // Cache-first service worker. Bump CACHE_VERSION when shipping changes.
 
-const CACHE_VERSION = 'fabric-spec-v53';
+const CACHE_VERSION = 'fabric-spec-v54';
 const PRECACHE = [
   './',
   'index.html',
-  'style.css?v=45',
+  'style.css?v=46',
   'app.js?v=23',
   'images/sewing-machine.svg',
   'images/favicon.svg?v=2',
